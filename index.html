@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iHADIR v2 — Admin & Guru</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root{
+  --bg:#f5f7fb;
+  --card:#ffffff;
+  --ink:#101827;
+  --muted:#6b7280;
+  --accent:#2563eb;
+  --accent-soft:#dbeafe;
+  --border:#e5e7eb;
+  --danger:#b91c1c;
+  --danger-soft:#fee2e2;
+  --radius:10px;
+  --shadow:0 10px 30px rgba(15,23,42,.08);
+  --fs-base:14px;
+}
+*,
+*::before,
+*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:var(--fs-base);color:var(--ink);background:var(--bg);}
+body{min-height:100vh;}
+.app{max-width:1200px;margin:0 auto;padding:12px 12px 40px;}
+.app-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.app-title{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;}
+.chip{font-size:.7rem;padding:2px 6px;border-radius:999px;border:1px solid var(--accent-soft);background:var(--accent-soft);color:#1d4ed8;}
+.role-toggle{display:flex;gap:6px;padding:4px;border-radius:999px;background:#e5e7eb;}
+.role-btn{border:none;border-radius:999px;padding:4px 10px;font-size:.75rem;background:transparent;cursor:pointer;color:var(--muted);}
+.role-btn.active{background:var(--accent);color:#fff;}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.nav button{border:none;border-radius:999px;padding:6px 10px;font-size:.78rem;background:#e5e7eb;color:#374151;cursor:pointer;}
+.nav button.active{background:var(--accent);color:#fff;}
+.layout{display:grid;grid-template-columns: minmax(0,2fr) minmax(260px,1fr);gap:12px;align-items:flex-start;}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;}
+}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:4px;}
+.card-title{font-weight:600;font-size:.92rem;}
+.card-sub{font-size:.75rem;color:var(--muted);}
+.card-actions{display:flex;gap:6px;flex-wrap:wrap;}
+.badge{font-size:.7rem;padding:2px 6px;border-radius:999px;background:#e5e7eb;color:#4b5563;}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:6px;}
+.kpi{padding:8px;border-radius:8px;border:1px solid var(--border);background:#f9fafb;}
+.kpi-label{font-size:.72rem;color:var(--muted);}
+.kpi-value{font-size:1.1rem;font-weight:700;margin-top:2px;}
+.kpi-extra{font-size:.72rem;color:var(--muted);margin-top:2px;}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;padding:2px 6px;border-radius:999px;background:var(--accent-soft);color:#1d4ed8;}
+.tag-danger{background:var(--danger-soft);color:var(--danger);}
+.input-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
+.input-row label{font-size:.75rem;color:var(--muted);}
+input,select,textarea{font-family:inherit;font-size:.82rem;padding:5px 6px;border-radius:6px;border:1px solid var(--border);width:100%;background:#fff;}
+input[type="date"],select{min-width:140px;}
+button.btn{border:none;border-radius:6px;padding:6px 10px;font-size:.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-ghost{background:#e5e7eb;color:#374151;}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-sm{padding:4px 8px;font-size:.75rem;}
+table{width:100%;border-collapse:collapse;font-size:.78rem;}
+th,td{padding:4px 6px;border-bottom:1px solid #e5e7eb;text-align:left;}
+th{font-size:.72rem;color:var(--muted);background:#f9fafb;position:sticky;top:0;z-index:1;}
+tbody tr:nth-child(even){background:#f9fafb;}
+.badge-status{font-size:.7rem;padding:2px 6px;border-radius:999px;}
+.status-h{background:#dcfce7;color:#166534;}
+.status-th{background:#fee2e2;color:#b91c1c;}
+.scroll{max-height:380px;overflow:auto;border-radius:6px;border:1px solid #e5e7eb;}
+.view{display:none;}
+.view.active{display:block;}
+.pattern-list{max-height:340px;overflow:auto;}
+.pattern-item{padding:6px 4px;border-bottom:1px solid #e5e7eb;font-size:.8rem;}
+.pattern-item strong{display:block;}
+.pattern-meta{font-size:.72rem;color:var(--muted);}
+.footer-note{font-size:.7rem;color:var(--muted);margin-top:4px;}
+@media print{
+  body{background:#fff;}
+  .app{max-width:100%;padding:0;}
+  .app-header,.nav,.role-toggle,.btn-print-hide{display:none!important;}
+  .card{box-shadow:none;border-radius:0;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header btn-print-hide">
+    <div class="app-title">
+      <span>📊 iHADIR v2</span>
+      <span class="chip">Admin & Guru</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div class="role-toggle" id="roleToggle">
+        <button class="role-btn active" data-role="admin">Admin</button>
+        <button class="role-btn" data-role="guru">Guru</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnPrint">🖨️ Cetak Paparan</button>
+    </div>
+  </header>
+
+  <nav class="nav btn-print-hide" id="navTabs">
+    <button class="active" data-view="dashboardView">Dashboard</button>
+    <button data-view="rekodView">Rekod & Database</button>
+    <button data-view="ringkasanView">Ringkasan H/B/T</button>
+    <button data-view="polaView">Pola Tidak Hadir</button>
+    <button data-view="tetapanView">Import & Tetapan</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <section class="view active" id="dashboardView">
+    <div class="layout">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Ringkasan Harian</div>
+            <div class="card-sub">Status kehadiran terkini untuk tarikh dipilih</div>
+          </div>
+          <div class="card-actions">
+            <input type="date" id="dailyDate">
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-label">Jumlah Murid</div>
+            <div class="kpi-value" id="kpiDailyTotal">-</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Hadir</div>
+            <div class="kpi-value" id="kpiDailyHadir">-</div>
+            <div class="kpi-extra" id="kpiDailyHadirPct">-</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Tidak Hadir</div>
+            <div class="kpi-value" id="kpiDailyTH">-</div>
+            <div class="kpi-extra" id="kpiDailyTHPct">-</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Kelas Terlibat</div>
+            <div class="kpi-value" id="kpiDailyKelas">-</div>
+            <div class="kpi-extra" id="kpiDailyWorstClass">-</div>
+          </div>
+        </div>
+
+        <div class="card-header" style="margin-top:4px;">
+          <div class="card-title">Senarai Murid Tidak Hadir</div>
+          <div class="card-sub" id="dailyTHCountLabel">-</div>
+        </div>
+        <div class="scroll" id="dailyTHTableWrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dailyTHTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Ringkasan Bulanan</div>
+            <div class="card-sub">Purata kehadiran harian mengikut bulan</div>
+          </div>
+          <div class="card-actions">
+            <select id="monthlyMonth"></select>
+            <select id="monthlyYear"></select>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-label">Purata Kehadiran Bulanan</div>
+            <div class="kpi-value" id="kpiMonthlyAvg">-</div>
+            <div class="kpi-extra" id="kpiMonthlyDays">-</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Hari Terbaik</div>
+            <div class="kpi-value" id="kpiMonthlyBest">-</div>
+            <div class="kpi-extra" id="kpiMonthlyBestDate">-</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Hari Paling Rendah</div>
+            <div class="kpi-value" id="kpiMonthlyWorst">-</div>
+            <div class="kpi-extra" id="kpiMonthlyWorstDate">-</div>
+          </div>
+        </div>
+        <div class="scroll" style="margin-top:6px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarikh</th>
+                <th>Hadir</th>
+                <th>Tidak Hadir</th>
+                <th>% Hadir</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REKOD & DATABASE -->
+  <section class="view" id="rekodView">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Rekod Kehadiran & Database</div>
+          <div class="card-sub">Tapis mengikut tarikh, kelas atau nama murid</div>
+        </div>
+        <div class="card-actions">
+          <span class="badge" id="recordCountBadge">0 rekod</span>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div style="flex:1 1 140px;">
+          <label>Tarikh</label>
+          <input type="date" id="filterDate">
+        </div>
+        <div style="flex:1 1 140px;">
+          <label>Kelas</label>
+          <select id="filterClass">
+            <option value="">Semua kelas</option>
+          </select>
+        </div>
+        <div style="flex:2 1 160px;">
+          <label>Nama murid</label>
+          <input type="text" id="filterName" placeholder="Cari nama...">
+        </div>
+        <div style="flex:0 0 auto;align-self:flex-end;display:flex;gap:4px;">
+          <button class="btn btn-ghost btn-sm" id="btnResetFilter">Set semula</button>
+        </div>
+      </div>
+
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Tarikh</th>
+              <th>Kelas</th>
+              <th>Nama</th>
+              <th>No. KP</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recordTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:10px;">
+      <div class="card-header">
+        <div class="card-title">Tambah Rekod Manual</div>
+      </div>
+      <div class="input-row">
+        <div style="flex:1 1 140px;">
+          <label>Tarikh</label>
+          <input type="date" id="addDate">
+        </div>
+        <div style="flex:1 1 140px;">
+          <label>Kelas</label>
+          <input type="text" id="addClass" placeholder="Contoh: 6 Safa">
+        </div>
+        <div style="flex:2 1 160px;">
+          <label>Nama murid</label>
+          <input type="text" id="addName">
+        </div>
+        <div style="flex:1 1 140px;">
+          <label>No. KP (opsyenal)</label>
+          <input type="text" id="addIC">
+        </div>
+        <div style="flex:1 1 140px;">
+          <label>Status</label>
+          <select id="addStatus">
+            <option value="H">Hadir (H)</option>
+            <option value="TH">Tidak Hadir (TH)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnAddRecord">+ Tambah Rekod</button>
+      <div class="footer-note">Nota: Rekod disimpan ke dalam pelayar (localStorage) untuk kegunaan dalaman sekolah.</div>
+    </div>
+  </section>
+
+  <!-- RINGKASAN H/B/T -->
+  <section class="view" id="ringkasanView">
+    <div class="layout">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Ringkasan Tahunan</div>
+            <div class="card-sub">Purata kehadiran mengikut bulan bagi tahun dipilih</div>
+          </div>
+          <div class="card-actions">
+            <select id="yearlyYear"></select>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-label">Purata Kehadiran Tahunan</div>
+            <div class="kpi-value" id="kpiYearlyAvg">-</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Bulan Terbaik</div>
+            <div class="kpi-value" id="kpiYearlyBest">-</div>
+            <div class="kpi-extra" id="kpiYearlyBestMonth">-</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Bulan Paling Rendah</div>
+            <div class="kpi-value" id="kpiYearlyWorst">-</div>
+            <div class="kpi-extra" id="kpiYearlyWorstMonth">-</div>
+          </div>
+        </div>
+        <div class="scroll" style="margin-top:6px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Bulan</th>
+                <th>Jumlah Hari</th>
+                <th>Hadir</th>
+                <th>Tidak Hadir</th>
+                <th>% Hadir</th>
+              </tr>
+            </thead>
+            <tbody id="yearlyTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Ringkasan Mengikut Kelas</div>
+            <div class="card-sub">Pilih tahun & bulan untuk lihat purata kehadiran setiap kelas</div>
+          </div>
+          <div class="card-actions">
+            <select id="classMonth"></select>
+            <select id="classYear"></select>
+          </div>
+        </div>
+        <div class="scroll" style="margin-top:6px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Kelas</th>
+                <th>Hari Rekod</th>
+                <th>Hadir</th>
+                <th>Tidak Hadir</th>
+                <th>% Hadir</th>
+              </tr>
+            </thead>
+            <tbody id="classSummaryTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POLA TIDAK HADIR -->
+  <section class="view" id="polaView">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Pengesanan Pola Murid Tidak Hadir</div>
+          <div class="card-sub">Kenal pasti murid yang kerap tidak hadir untuk intervensi awal</div>
+        </div>
+        <div class="card-actions">
+          <span class="tag">🔍 Tumpu murid berisiko</span>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div style="flex:1 1 140px;">
+          <label>Dari tarikh</label>
+          <input type="date" id="polaStart">
+        </div>
+        <div style="flex:1 1 140px;">
+          <label>Hingga tarikh</label>
+          <input type="date" id="polaEnd">
+        </div>
+        <div style="flex:1 1 120px;">
+          <label>Kelas (opsyenal)</label>
+          <select id="polaClass">
+            <option value="">Semua kelas</option>
+          </select>
+        </div>
+        <div style="flex:1 1 120px;">
+          <label>Ambang TH (minimum)</label>
+          <input type="number" id="polaThreshold" value="3" min="1">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnCariPola">Cari Pola</button>
+      <div class="footer-note">Contoh: letak ambang 3 untuk kesan murid yang tidak hadir ≥3 kali dalam tempoh dipilih.</div>
+
+      <div class="pattern-list" id="polaList" style="margin-top:6px;"></div>
+    </div>
+  </section>
+
+  <!-- TETAPAN & IMPORT -->
+  <section class="view" id="tetapanView">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Import CSV</div>
+          <div class="card-sub">Muat naik fail CSV rekod kehadiran</div>
+        </div>
+      </div>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:0;">
+        Struktur disyorkan: <code>tarikh,kelas,nama,nokp,status</code>. Tarikh dalam format
+        <strong>dd/mm/yyyy</strong> atau <strong>yyyy-mm-dd</strong>. Status: <strong>H</strong> (hadir),
+        <strong>TH</strong> (tidak hadir) dan lain-lain mengikut keperluan (app anggap bukan "H" sebagai tidak hadir).
+      </p>
+      <input type="file" id="fileInput" accept=".csv">
+      <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn btn-primary btn-sm" id="btnImport">📥 Import CSV</button>
+        <button class="btn btn-ghost btn-sm" id="btnSample">Muat turun contoh CSV</button>
+      </div>
+      <div class="footer-note">Import akan digabungkan dengan rekod sedia ada (bukan overwrite). Data disimpan dalam pelayar (localStorage).</div>
+    </div>
+
+    <div class="card" style="margin-top:10px;">
+      <div class="card-header">
+        <div class="card-title">Pengurusan Data</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn btn-ghost btn-sm" id="btnExport">📤 Eksport Semua Data (CSV)</button>
+        <button class="btn btn-danger btn-sm" id="btnClear">🗑️ Kosongkan Semua Data</button>
+      </div>
+      <div class="footer-note">Amaran: Kosongkan data hanya jika perlu. Pastikan telah eksport dahulu untuk backup.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const LS_KEY = 'ihadir_v2_data';
+  let data = [];
+  let currentRole = 'admin';
+
+  // Util tarikh
+  function parseDateStr(str){
+    if(!str) return null;
+    if(str.includes('/')){
+      const [d,m,y] = str.split('/').map(x=>parseInt(x,10));
+      if(!d || !m || !y) return null;
+      return new Date(y, m-1, d);
+    }
+    if(str.includes('-')){
+      const [y,m,d] = str.split('-').map(x=>parseInt(x,10));
+      if(!d || !m || !y) return null;
+      return new Date(y, m-1, d);
+    }
+    return null;
+  }
+  function toDateKey(date){
+    const y = date.getFullYear();
+    const m = String(date.getMonth()+1).padStart(2,'0');
+    const d = String(date.getDate()).padStart(2,'0');
+    return `${y}-${m}-${d}`;
+  }
+  function formatDateDisplay(date){
+    const d = String(date.getDate()).padStart(2,'0');
+    const m = String(date.getMonth()+1).padStart(2,'0');
+    const y = date.getFullYear();
+    return `${d}/${m}/${y}`;
+  }
+  const monthNames = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
+
+  // LocalStorage
+  function loadData(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      if(!raw){data=[];return;}
+      const arr = JSON.parse(raw);
+      if(Array.isArray(arr)) data = arr;
+      else data=[];
+    }catch(e){
+      console.error(e);
+      data=[];
+    }
+  }
+  function saveData(){
+    localStorage.setItem(LS_KEY, JSON.stringify(data));
+  }
+
+  // UI helpers
+  function setActiveView(id){
+    document.querySelectorAll('.view').forEach(v=>{
+      v.classList.toggle('active', v.id === id);
+    });
+  }
+  function percent(num, den){
+    if(!den) return 0;
+    return (num/den)*100;
+  }
+  function formatPct(v){
+    if(isNaN(v)) return '-';
+    return v.toFixed(1)+'%';
+  }
+
+  // Role toggle (admin/guru) – for sekarang kita guna untuk tapis mudah di masa depan
+  const roleToggle = document.getElementById('roleToggle');
+  roleToggle.addEventListener('click',e=>{
+    const btn = e.target.closest('button[data-role]');
+    if(!btn) return;
+    currentRole = btn.dataset.role;
+    roleToggle.querySelectorAll('.role-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    // Untuk masa depan: jika Mod Guru, boleh prefilter ikut kelas tertentu
+    refreshAll();
+  });
+
+  // Nav tab
+  document.getElementById('navTabs').addEventListener('click',e=>{
+    const btn = e.target.closest('button[data-view]');
+    if(!btn) return;
+    document.querySelectorAll('#navTabs button').forEach(b=>b.classList.toggle('active', b===btn));
+    setActiveView(btn.dataset.view);
+  });
+
+  // Print
+  document.getElementById('btnPrint').addEventListener('click',()=>window.print());
+
+  // Populate dropdown tahun/bulan
+  function populateYearMonthSelects(){
+    const years = Array.from(new Set(data.map(r=>r.year))).sort((a,b)=>a-b);
+    const months = Array.from({length:12},(_,i)=>i+1);
+
+    const yearlyYear = document.getElementById('yearlyYear');
+    const monthlyYear = document.getElementById('monthlyYear');
+    const classYear = document.getElementById('classYear');
+
+    [yearlyYear, monthlyYear, classYear].forEach(sel=>{
+      sel.innerHTML = '';
+      if(years.length===0){
+        const y = new Date().getFullYear();
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        sel.appendChild(opt);
+      }else{
+        years.forEach(y=>{
+          const opt = document.createElement('option');
+          opt.value = y;
+          opt.textContent = y;
+          sel.appendChild(opt);
+        });
+      }
+    });
+
+    const monthlyMonth = document.getElementById('monthlyMonth');
+    const classMonth = document.getElementById('classMonth');
+    [monthlyMonth, classMonth].forEach(sel=>{
+      sel.innerHTML = '';
+      months.forEach(m=>{
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = monthNames[m-1];
+        sel.appendChild(opt);
+      });
+      sel.value = (new Date().getMonth()+1);
+    });
+
+    // Pola kelas & filter kelas
+    const kelasSet = Array.from(new Set(data.map(r=>r.kelas).filter(Boolean))).sort();
+    const filterClass = document.getElementById('filterClass');
+    const polaClass = document.getElementById('polaClass');
+    [filterClass, polaClass].forEach(sel=>{
+      const current = sel.value;
+      sel.innerHTML = '<option value="">Semua kelas</option>';
+      kelasSet.forEach(k=>{
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = k;
+        sel.appendChild(opt);
+      });
+      if(current) sel.value = current;
+    });
+  }
+
+  // Normalised data format
+  function normaliseData(){
+    data = data.map(r=>{
+      const d = parseDateStr(r.tarikh);
+      if(!d) return null;
+      return {
+        tarikh: toDateKey(d),
+        year: d.getFullYear(),
+        month: d.getMonth()+1,
+        day: d.getDate(),
+        kelas: (r.kelas||'').trim(),
+        nama: (r.nama||'').trim(),
+        nokp: (r.nokp||'').trim(),
+        status: (r.status||'').trim().toUpperCase()
+      };
+    }).filter(Boolean);
+  }
+
+  // Dashboard Harian
+  function refreshDaily(){
+    const input = document.getElementById('dailyDate');
+    let d = input.value ? parseDateStr(input.value) : new Date();
+    if(!d) d = new Date();
+    input.value = toDateKey(d);
+
+    const key = toDateKey(d);
+    let rows = data.filter(r=>r.tarikh===key);
+    if(currentRole==='guru'){
+      // Masa depan: boleh tapis ikut kelas guru
+    }
+
+    const total = rows.length;
+    const hadir = rows.filter(r=>r.status==='H').length;
+    const th = total - hadir;
+
+    document.getElementById('kpiDailyTotal').textContent = total || '-';
+    document.getElementById('kpiDailyHadir').textContent = hadir || '-';
+    document.getElementById('kpiDailyTH').textContent = th || '-';
+    document.getElementById('kpiDailyHadirPct').textContent = total?formatPct(percent(hadir,total)):'-';
+    document.getElementById('kpiDailyTHPct').textContent = total?formatPct(percent(th,total)):'-';
+
+    const kelasSet = new Set(rows.map(r=>r.kelas).filter(Boolean));
+    document.getElementById('kpiDailyKelas').textContent = kelasSet.size || '-';
+
+    // Cari kelas paling rendah kehadiran
+    let worstClassText = '-';
+    if(rows.length){
+      const byClass = {};
+      rows.forEach(r=>{
+        if(!byClass[r.kelas]) byClass[r.kelas]={total:0,hadir:0};
+        byClass[r.kelas].total++;
+        if(r.status==='H') byClass[r.kelas].hadir++;
+      });
+      let worstClass = null, worstPct = 101;
+      Object.entries(byClass).forEach(([k,v])=>{
+        const pct = percent(v.hadir,v.total);
+        if(pct < worstPct){
+          worstPct = pct;
+          worstClass = k || 'Tanpa kelas';
+        }
+      });
+      worstClassText = `${worstClass} (${formatPct(worstPct)})`;
+    }
+    document.getElementById('kpiDailyWorstClass').textContent = worstClassText;
+
+    // Senarai murid tidak hadir
+    const thRows = rows.filter(r=>r.status!=='H');
+    const tbody = document.getElementById('dailyTHTable');
+    tbody.innerHTML = '';
+    thRows.forEach((r,i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i+1}</td>
+        <td>${r.nama}</td>
+        <td>${r.kelas}</td>
+        <td><span class="badge-status status-th">${r.status||'TH'}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+    document.getElementById('dailyTHCountLabel').textContent =
+      thRows.length ? `${thRows.length} murid tidak hadir` : 'Tiada murid tidak hadir';
+
+  }
+
+  // Ringkasan Bulanan
+  function refreshMonthly(){
+    const year = parseInt(document.getElementById('monthlyYear').value,10);
+    const month = parseInt(document.getElementById('monthlyMonth').value,10);
+    if(!year || !month) return;
+
+    const rows = data.filter(r=>r.year===year && r.month===month);
+    const byDate = {};
+    rows.forEach(r=>{
+      if(!byDate[r.tarikh]) byDate[r.tarikh]={total:0,hadir:0};
+      byDate[r.tarikh].total++;
+      if(r.status==='H') byDate[r.tarikh].hadir++;
+    });
+
+    const tbody = document.getElementById('monthlyTable');
+    tbody.innerHTML = '';
+    let sumPct = 0, dayCount = 0;
+    let best = null, worst = null;
+    Object.keys(byDate).sort().forEach(dateKey=>{
+      const v = byDate[dateKey];
+      const p = percent(v.hadir,v.total);
+      sumPct += p;
+      dayCount++;
+      if(best===null || p>best.pct) best={dateKey,pct:p};
+      if(worst===null || p<worst.pct) worst={dateKey,pct:p};
+
+      const d = parseDateStr(dateKey);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${d?formatDateDisplay(d):dateKey}</td>
+        <td>${v.hadir}</td>
+        <td>${v.total-v.hadir}</td>
+        <td>${formatPct(p)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('kpiMonthlyDays').textContent =
+      dayCount ? `${dayCount} hari direkod` : '-';
+    document.getElementById('kpiMonthlyAvg').textContent =
+      dayCount ? formatPct(sumPct/dayCount) : '-';
+
+    document.getElementById('kpiMonthlyBest').textContent =
+      best ? formatPct(best.pct) : '-';
+    document.getElementById('kpiMonthlyWorst').textContent =
+      worst ? formatPct(worst.pct) : '-';
+    document.getElementById('kpiMonthlyBestDate').textContent =
+      best ? formatDateDisplay(parseDateStr(best.dateKey)) : '-';
+    document.getElementById('kpiMonthlyWorstDate').textContent =
+      worst ? formatDateDisplay(parseDateStr(worst.dateKey)) : '-';
+  }
+
+  // Rekod & Database
+  function refreshRecordTable(){
+    const filterDate = document.getElementById('filterDate').value;
+    const filterClass = document.getElementById('filterClass').value;
+    const filterName = document.getElementById('filterName').value.toLowerCase();
+
+    let rows = [...data];
+    if(filterDate){
+      const key = toDateKey(parseDateStr(filterDate));
+      rows = rows.filter(r=>r.tarikh===key);
+    }
+    if(filterClass){
+      rows = rows.filter(r=>r.kelas===filterClass);
+    }
+    if(filterName){
+      rows = rows.filter(r=>r.nama.toLowerCase().includes(filterName));
+    }
+    if(currentRole==='guru'){
+      // Masa depan: tapis ikut kelas guru
+    }
+
+    document.getElementById('recordCountBadge').textContent = rows.length+' rekod';
+
+    const tbody = document.getElementById('recordTable');
+    tbody.innerHTML = '';
+    rows.sort((a,b)=>a.tarikh.localeCompare(b.tarikh)||a.kelas.localeCompare(b.kelas)||a.nama.localeCompare(b.nama));
+    rows.forEach(r=>{
+      const d = parseDateStr(r.tarikh);
+      const tr = document.createElement('tr');
+      const statusClass = r.status==='H'?'status-h':'status-th';
+      const statusLabel = r.status || (r.status==='H'?'H':'TH');
+      tr.innerHTML = `
+        <td>${d?formatDateDisplay(d):r.tarikh}</td>
+        <td>${r.kelas}</td>
+        <td>${r.nama}</td>
+        <td>${r.nokp||''}</td>
+        <td><span class="badge-status ${statusClass}">${statusLabel}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Ringkasan Tahunan & Mengikut Kelas
+  function refreshYearly(){
+    const year = parseInt(document.getElementById('yearlyYear').value,10);
+    if(!year) return;
+    const rows = data.filter(r=>r.year===year);
+    const byMonth = {};
+    rows.forEach(r=>{
+      if(!byMonth[r.month]) byMonth[r.month]={total:0,hadir:0};
+      byMonth[r.month].total++;
+      if(r.status==='H') byMonth[r.month].hadir++;
+    });
+
+    const tbody = document.getElementById('yearlyTable');
+    tbody.innerHTML = '';
+    let sumPct = 0, monthCount=0;
+    let best=null,worst=null;
+
+    for(let m=1;m<=12;m++){
+      const v = byMonth[m] || {total:0,hadir:0};
+      const th = v.total - v.hadir;
+      const p = v.total ? percent(v.hadir,v.total) : NaN;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${monthNames[m-1]}</td>
+        <td>${v.total? (v.total / 1).toFixed(0): '-'}</td>
+        <td>${v.hadir||0}</td>
+        <td>${th||0}</td>
+        <td>${v.total?formatPct(p):'-'}</td>
+      `;
+      tbody.appendChild(tr);
+
+      if(v.total){
+        sumPct += p;
+        monthCount++;
+        if(best===null || p>best.pct) best={month:m,pct:p};
+        if(worst===null || p<worst.pct) worst={month:m,pct:p};
+      }
+    }
+
+    document.getElementById('kpiYearlyAvg').textContent =
+      monthCount?formatPct(sumPct/monthCount):'-';
+    document.getElementById('kpiYearlyBest').textContent =
+      best?formatPct(best.pct):'-';
+    document.getElementById('kpiYearlyWorst').textContent =
+      worst?formatPct(worst.pct):'-';
+    document.getElementById('kpiYearlyBestMonth').textContent =
+      best?monthNames[best.month-1]:'-';
+    document.getElementById('kpiYearlyWorstMonth').textContent =
+      worst?monthNames[worst.month-1]:'-';
+  }
+
+  function refreshClassSummary(){
+    const year = parseInt(document.getElementById('classYear').value,10);
+    const month = parseInt(document.getElementById('classMonth').value,10);
+    if(!year || !month) return;
+    const rows = data.filter(r=>r.year===year && r.month===month);
+    const byClass = {};
+    rows.forEach(r=>{
+      if(!byClass[r.kelas]) byClass[r.kelas]={total:0,hadir:0,days:new Set()};
+      byClass[r.kelas].total++;
+      if(r.status==='H') byClass[r.kelas].hadir++;
+      byClass[r.kelas].days.add(r.tarikh);
+    });
+
+    const tbody = document.getElementById('classSummaryTable');
+    tbody.innerHTML = '';
+    Object.entries(byClass).sort(([a],[b])=>a.localeCompare(b)).forEach(([kelas,v])=>{
+      const p = percent(v.hadir,v.total);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${kelas||'-'}</td>
+        <td>${v.days.size}</td>
+        <td>${v.hadir}</td>
+        <td>${v.total-v.hadir}</td>
+        <td>${formatPct(p)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Pola tidak hadir
+  function cariPola(){
+    const start = document.getElementById('polaStart').value;
+    const end = document.getElementById('polaEnd').value;
+    const kelas = document.getElementById('polaClass').value;
+    const threshold = parseInt(document.getElementById('polaThreshold').value,10)||1;
+
+    let startDate = start?parseDateStr(start):null;
+    let endDate = end?parseDateStr(end):null;
+
+    let rows = [...data];
+    if(startDate){
+      const skey = toDateKey(startDate);
+      rows = rows.filter(r=>r.tarikh>=skey);
+    }
+    if(endDate){
+      const ekey = toDateKey(endDate);
+      rows = rows.filter(r=>r.tarikh<=ekey);
+    }
+    if(kelas){
+      rows = rows.filter(r=>r.kelas===kelas);
+    }
+    if(currentRole==='guru'){
+      // boleh tapis lagi kemudian
+    }
+
+    const byStudent = {};
+    rows.forEach(r=>{
+      const isTH = r.status!=='H';
+      if(!isTH) return;
+      const key = `${r.nama}||${r.kelas}||${r.nokp}`;
+      if(!byStudent[key]) byStudent[key]={nama:r.nama,kelas:r.kelas,nokp:r.nokp,th:0,dates:[]};
+      byStudent[key].th++;
+      byStudent[key].dates.push(r.tarikh);
+    });
+
+    const list = document.getElementById('polaList');
+    list.innerHTML = '';
+    const students = Object.values(byStudent).filter(s=>s.th>=threshold);
+    if(!students.length){
+      list.innerHTML = `<div class="pattern-item"><em>Tiada murid melebihi ambang tidak hadir (${threshold}) dalam tempoh dipilih.</em></div>`;
+      return;
+    }
+
+    students.sort((a,b)=>b.th-a.th || a.kelas.localeCompare(b.kelas)||a.nama.localeCompare(b.nama));
+    students.forEach(s=>{
+      const datesFormatted = s.dates
+        .sort()
+        .map(d=>formatDateDisplay(parseDateStr(d)))
+        .join(', ');
+      const div = document.createElement('div');
+      div.className='pattern-item';
+      div.innerHTML = `
+        <strong>${s.nama}</strong>
+        <div class="pattern-meta">
+          Kelas: <strong>${s.kelas||'-'}</strong><br>
+          No. KP: ${s.nokp||'-'}<br>
+          Jumlah tidak hadir: <strong>${s.th}</strong><br>
+          Tarikh: ${datesFormatted}
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  // Import CSV
+  function parseCSV(text){
+    const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l);
+    if(!lines.length) return [];
+    const header = lines[0].split(',').map(h=>h.trim().toLowerCase());
+    const idxTarikh = header.indexOf('tarikh');
+    const idxKelas = header.indexOf('kelas');
+    const idxNama = header.indexOf('nama');
+    const idxNokp = header.indexOf('nokp');
+    const idxStatus = header.indexOf('status');
+    const result = [];
+    for(let i=1;i<lines.length;i++){
+      const cols = lines[i].split(',').map(c=>c.trim());
+      const get = idx=> idx>=0 && idx<cols.length ? cols[idx] : '';
+      const tarikh = get(idxTarikh);
+      if(!tarikh) continue;
+      result.push({
+        tarikh,
+        kelas:get(idxKelas),
+        nama:get(idxNama),
+        nokp:get(idxNokp),
+        status:get(idxStatus)||'H'
+      });
+    }
+    return result;
+  }
+
+  function exportCSV(){
+    const header = ['tarikh','kelas','nama','nokp','status'];
+    const rows = data.map(r=>[
+      r.tarikh,
+      `"${(r.kelas||'').replace(/"/g,'""')}"`,
+      `"${(r.nama||'').replace(/"/g,'""')}"`,
+      `"${(r.nokp||'').replace(/"/g,'""')}"`,
+      r.status
+    ].join(','));
+    const csv = [header.join(',')].concat(rows).join('\n');
+    const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ihadir-data.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadSample(){
+    const csv = [
+      'tarikh,kelas,nama,nokp,status',
+      '2025-01-02,6 Safa,Ali Bin Ahmad,050101-03-1234,H',
+      '2025-01-02,6 Safa,Siti Binti Ali,050202-03-5678,TH',
+      '02/01/2025,5 Marwa,Ahmad Bin Bakar,050303-03-9999,H'
+    ].join('\n');
+    const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'contoh-ihadir.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Event listeners
+  document.getElementById('dailyDate').addEventListener('change',refreshDaily);
+  document.getElementById('monthlyMonth').addEventListener('change',refreshMonthly);
+  document.getElementById('monthlyYear').addEventListener('change',refreshMonthly);
+  document.getElementById('filterDate').addEventListener('change',refreshRecordTable);
+  document.getElementById('filterClass').addEventListener('change',refreshRecordTable);
+  document.getElementById('filterName').addEventListener('input',refreshRecordTable);
+  document.getElementById('btnResetFilter').addEventListener('click',()=>{
+    document.getElementById('filterDate').value='';
+    document.getElementById('filterClass').value='';
+    document.getElementById('filterName').value='';
+    refreshRecordTable();
+  });
+  document.getElementById('yearlyYear').addEventListener('change',()=>{refreshYearly();});
+  document.getElementById('classYear').addEventListener('change',refreshClassSummary);
+  document.getElementById('classMonth').addEventListener('change',refreshClassSummary);
+  document.getElementById('btnCariPola').addEventListener('click',cariPola);
+
+  document.getElementById('btnAddRecord').addEventListener('click',()=>{
+    const dVal = document.getElementById('addDate').value;
+    const d = dVal?parseDateStr(dVal):null;
+    if(!d){alert('Sila pilih tarikh.');return;}
+    const kelas = document.getElementById('addClass').value.trim();
+    const nama = document.getElementById('addName').value.trim();
+    const nokp = document.getElementById('addIC').value.trim();
+    const status = document.getElementById('addStatus').value.trim().toUpperCase() || 'H';
+    if(!nama){alert('Sila isi nama murid.');return;}
+    data.push({
+      tarikh:toDateKey(d),
+      year:d.getFullYear(),
+      month:d.getMonth()+1,
+      day:d.getDate(),
+      kelas,
+      nama,
+      nokp,
+      status
+    });
+    saveData();
+    populateYearMonthSelects();
+    refreshAll();
+    document.getElementById('addName').value='';
+  });
+
+  document.getElementById('btnImport').addEventListener('click',()=>{
+    const input = document.getElementById('fileInput');
+    if(!input.files.length){alert('Sila pilih fail CSV.');return;}
+    const file = input.files[0];
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const text = e.target.result;
+      const imported = parseCSV(text);
+      if(!imported.length){alert('Tiada rekod sah dijumpai dalam CSV.');return;}
+      data = data.concat(imported);
+      normaliseData();
+      saveData();
+      populateYearMonthSelects();
+      refreshAll();
+      alert('Import selesai: '+imported.length+' rekod dimasukkan.');
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btnExport').addEventListener('click',exportCSV);
+  document.getElementById('btnSample').addEventListener('click',downloadSample);
+
+  document.getElementById('btnClear').addEventListener('click',()=>{
+    if(!confirm('Anda pasti mahu mengosongkan semua data iHADIR dalam pelayar ini?')) return;
+    data=[];
+    saveData();
+    populateYearMonthSelects();
+    refreshAll();
+  });
+
+  // Pola default tarikh (bulan semasa)
+  function initPolaDefaultDates(){
+    const now = new Date();
+    const start = new Date(now.getFullYear(),now.getMonth(),1);
+    const end = new Date(now.getFullYear(),now.getMonth()+1,0);
+    document.getElementById('polaStart').value = toDateKey(start);
+    document.getElementById('polaEnd').value = toDateKey(end);
+  }
+
+  function refreshAll(){
+    normaliseData();
+    populateYearMonthSelects();
+    refreshDaily();
+    refreshMonthly();
+    refreshRecordTable();
+    refreshYearly();
+    refreshClassSummary();
+    // jangan auto panggil cariPola supaya cikgu boleh pilih ambang & tarikh dulu
+  }
+
+  // Init
+  loadData();
+  normaliseData();
+  populateYearMonthSelects();
+  initPolaDefaultDates();
+  refreshAll();
+})();
+</script>
+</body>
+</html>
